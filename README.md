@@ -41,6 +41,10 @@ your instructions to the provider you chose, with your key. The key is stored en
 
 [SPEC.md](SPEC.md) explains how the app works, its rules, and how to run the tests.
 
+## License
+
+[MIT](LICENSE)
+
 ## Credits
 
 The Burmese font is [Noto Sans Myanmar](https://github.com/notofonts/myanmar), under the
