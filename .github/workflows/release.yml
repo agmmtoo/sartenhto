@@ -1,0 +1,63 @@
+name: Release
+
+# Push a tag such as v0.1.0 to publish an APK that people can install.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Holds the signing key's secrets, so that only this job can read them.
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # A signed build must not use files that another run left behind.
+          cache-disabled: true
+      - name: Test
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: sartenhto
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The signing key is missing. See 'Releases' in SPEC.md."
+            exit 1
+          fi
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          # The configuration cache would write the password to disk.
+          RELEASE_VERSION="${TAG#v}" ./gradlew :app:assembleRelease --no-configuration-cache
+          mv app/build/outputs/apk/release/app-release.apk "sartenhto-$TAG.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "sartenhto-$TAG.apk"
+          sha256sum "sartenhto-$TAG.apk" > "sartenhto-$TAG.apk.sha256"
+      # Proves that the APK was built here, from this source.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: sartenhto-*.apk
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$TAG" "sartenhto-$TAG.apk" "sartenhto-$TAG.apk.sha256" --verify-tag --generate-notes

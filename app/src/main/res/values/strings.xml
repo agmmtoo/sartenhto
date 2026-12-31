@@ -1,0 +1,181 @@
+<resources>
+    <string name="app_name">Sartenhto</string>
+    <string name="add_line">Add line</string>
+    <string name="apply">Apply</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear_selection">Clear selection</string>
+    <string name="close">Close</string>
+    <string name="delete">Delete</string>
+    <string name="discard">Discard</string>
+    <string name="discard_text">Changes since the last save will be lost.</string>
+    <string name="discard_title">Discard unsaved changes?</string>
+    <string name="drift_explanation">For subtitles that start in sync but slowly drift. Open an early line, move the video to where it is spoken, and set the first point. Do the same with a late line.</string>
+    <string name="drift_not_set">Not set</string>
+    <string name="drift_point">Line %1$d starts at %2$s</string>
+    <string name="drift_point_first">First point</string>
+    <string name="drift_point_second">Second point</string>
+    <string name="earlier">Earlier by %1$s</string>
+    <string name="empty_text">Open an SRT file, or add your first line.</string>
+    <string name="empty_line">Empty line</string>
+    <string name="end">End</string>
+    <string name="error_drift_points">These two points can\'t be used together. Choose lines further apart.</string>
+    <string name="error_no_subtitles">No subtitles found in that file</string>
+    <string name="error_open_subtitles">Couldn\'t open that file</string>
+    <string name="error_play_video">Couldn\'t play this video. Try opening it again.</string>
+    <string name="error_save">Couldn\'t save there. Use \"Save as\" to choose another place.</string>
+    <string name="frame_back">Back one frame</string>
+    <string name="frame_forward">Forward one frame</string>
+    <string name="later">Later by %1$s</string>
+    <string name="line_starts_now">Line %1$d starts now</string>
+    <string name="merge">Merge</string>
+    <string name="merge_with_next">Merge with next line</string>
+    <string name="more">More</string>
+    <string name="new_file">New subtitles</string>
+    <string name="now">Now</string>
+    <string name="ok">OK</string>
+    <string name="open_subtitles">Open subtitles</string>
+    <string name="open_video">Open video</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="playback_position">Playback position</string>
+    <string name="redo">Redo</string>
+    <string name="save">Save</string>
+    <string name="save_as">Save as</string>
+    <string name="saved">Saved</string>
+    <string name="scope_all">All lines</string>
+    <string name="scope_checked">Selected (%1$d)</string>
+    <string name="scope_from">Line %1$d onward</string>
+    <string name="search">Search</string>
+    <string name="set_from_video">Set from video</string>
+    <string name="set_end_now">End at playback position</string>
+    <string name="set_start_now">Start at playback position</string>
+    <string name="split">Split line</string>
+    <string name="start">Start</string>
+    <string name="status_saved">All changes saved</string>
+    <string name="status_unsaved">Unsaved changes</string>
+    <string name="subtitle_text">Subtitle text</string>
+    <string name="sync">Sync</string>
+    <string name="sync_drift">Fix drift</string>
+    <string name="sync_shift">Shift</string>
+    <string name="time_format_hint">Minutes:seconds, such as 1:02.500</string>
+    <string name="undo">Undo</string>
+    <string name="untitled">Untitled</string>
+    <string name="cancel_export">Cancel export</string>
+    <string name="done">Done</string>
+    <string name="export">Export</string>
+    <string name="export_channel">Video export</string>
+    <string name="export_default_name">Subtitled video</string>
+    <string name="export_destination">The video will be saved to your gallery, in Movies/Sartenhto.</string>
+    <string name="export_done">Video saved</string>
+    <string name="export_failed">The video couldn\'t be exported. Try a lower quality.</string>
+    <string name="export_failed_title">Export failed</string>
+    <string name="export_leave">You can leave the app. Progress shows in your notifications.</string>
+    <string name="export_location">Saved to your gallery, in Movies/Sartenhto.</string>
+    <string name="export_name">Video name</string>
+    <string name="export_quick_done">To see the subtitles, open the video in a player such as VLC and turn them on there.</string>
+    <string name="export_quick_failed">Quick export doesn\'t work with this video. Choose another option.</string>
+    <string name="export_no_space">There isn\'t enough free storage. Free up some space, then try again.</string>
+    <string name="export_timeout">Android stopped the export because it ran too long. Try a lower quality.</string>
+    <string name="export_video">Export video</string>
+    <string name="exporting">Exporting video</string>
+    <string name="preview_paused">The preview is paused during export</string>
+    <string name="quality_full_hd">1080p</string>
+    <string name="quality_hd">720p (smaller file)</string>
+    <string name="quality_quick">Quick export</string>
+    <string name="quality_quick_details">Fastest, and keeps the full quality. The subtitles must be turned on in a player such as VLC. Gallery and social apps usually don\'t show them. No style or watermark.</string>
+    <string name="quality_original">Original (%1$d × %2$d)</string>
+    <string name="share">Share</string>
+    <string name="try_again">Try again</string>
+    <string name="watch">Watch</string>
+    <string name="backing">Behind the text</string>
+    <string name="backing_box">Box</string>
+    <string name="backing_none">None</string>
+    <string name="backing_outline">Outline</string>
+    <string name="backing_color">Background color</string>
+    <string name="color_black">Black</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_green">Green</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_red">Red</string>
+    <string name="color_white">White</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="opacity">Opacity</string>
+    <string name="position">Position</string>
+    <string name="position_height">Height on screen</string>
+    <string name="reset">Reset</string>
+    <string name="sample_text">နမူနာ စာတန်း Sample</string>
+    <string name="size">Size</string>
+    <string name="style">Style</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="text_color">Text color</string>
+    <string name="watermark">Watermark</string>
+    <string name="watermark_text">Watermark text</string>
+    <string name="box_opacity">Box opacity</string>
+    <string name="edit_as_text">Edit as text</string>
+    <string name="raw_copy">Copy all</string>
+    <string name="raw_paste">Paste over all</string>
+    <string name="raw_no_lines">No subtitles found in this text. Each line needs its time, such as 00:00:01,000 --&gt; 00:00:02,000.</string>
+    <string name="raw_same">%1$d lines</string>
+    <string name="raw_different">%1$d lines, but there were %2$d. Check that nothing is missing.</string>
+    <string name="raw_text">Subtitles as text</string>
+    <string name="translate">Translate with AI</string>
+    <string name="translate_start">Translate %1$d lines</string>
+    <string name="translate_to">Translate to</string>
+    <string name="translated">Translated. Undo brings the original back.</string>
+    <string name="translating">Translating</string>
+    <string name="translating_progress">%1$d of %2$d lines</string>
+    <string name="translate_stay">Keep the app open until this is done.</string>
+    <string name="translate_failed">Translation stopped</string>
+    <string name="translate_kept">%1$d of %2$d lines are done and kept. Trying again continues from there.</string>
+    <string name="translate_change">Change settings</string>
+    <string name="translate_privacy">Your subtitles, tone and instructions are sent to %1$s, which charges your account. The AI is told that the text comes from a video, but the provider\'s rules still apply to your account. Check them before sending adult or extreme content.</string>
+    <string name="tone">Tone</string>
+    <string name="tone_hint">Such as casual, between friends</string>
+    <string name="notes">What to be careful about</string>
+    <string name="notes_hint">Names, words to keep, who is speaking, words to avoid</string>
+    <string name="ai_key">%1$s API key</string>
+    <string name="ai_key_get">Get a key</string>
+    <string name="ai_key_remove">Remove key</string>
+    <string name="ai_key_save">Save key</string>
+    <string name="ai_key_saved">%1$s key saved</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_models_load">Show available models</string>
+    <string name="ai_provider">AI provider</string>
+    <string name="ai_error_offline">Couldn\'t reach the AI provider. Check your internet connection.</string>
+    <string name="ai_error_key">The AI provider didn\'t accept this key. Check it, or make a new one.</string>
+    <string name="ai_error_region">This AI provider isn\'t available where you are. Choose another one.</string>
+    <string name="ai_error_limit">You have reached a limit on your AI account, or are out of credit. Check your plan, or try again later.</string>
+    <string name="ai_error_too_long">Even a single line is too long for this model or your account\'s limits. Choose another model.</string>
+    <string name="field_full">Full: at most %1$d characters</string>
+    <string name="translate_whole">The whole file is sent at once: %1$d characters.</string>
+    <string name="translate_parts">%1$d characters is too long to send at once, so it goes in %2$d parts.</string>
+    <string name="translating_reading">The AI has the whole text and is reading it. This can take a few minutes.</string>
+    <string name="translating_writing">The AI is writing the translation.</string>
+    <string name="ai_error_busy">The AI provider is having problems. Try again in a few minutes.</string>
+    <string name="ai_error_model">This model isn\'t available to you. Choose another one.</string>
+    <string name="ai_error_refused">The AI refused this text because of its rules, and nothing more was sent. If you translate this part yourself, check the provider\'s rules before you send the rest.</string>
+    <string name="ai_error_reply">The AI\'s reply couldn\'t be used. Try again, or choose another model.</string>
+    <string name="ai_error_other">The AI provider reported a problem.</string>
+    <string-array name="languages">
+        <item>Burmese</item>
+        <item>English</item>
+        <item>Chinese</item>
+    </string-array>
+    <string-array name="tones">
+        <item>Natural, everyday speech</item>
+        <item>Polite and formal</item>
+        <item>Casual, between friends</item>
+        <item>Funny</item>
+    </string-array>
+    <string-array name="columns">
+        <item>left</item>
+        <item>center</item>
+        <item>right</item>
+    </string-array>
+    <string-array name="rows">
+        <item>Top</item>
+        <item>Middle</item>
+        <item>Bottom</item>
+    </string-array>
+</resources>
