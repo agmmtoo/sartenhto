@@ -70,6 +70,11 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.ui.compose)
+    constraints {
+        implementation(libs.guava) {
+            because("Media3 brings an older version with a known security hole")
+        }
+    }
     testImplementation(libs.junit)
     // Part of Android, but only an empty shell in unit tests.
     testImplementation(libs.json)
