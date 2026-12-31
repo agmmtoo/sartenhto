@@ -38,6 +38,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // So that a development build doesn't replace the released app, or run tests on its data.
+            applicationIdSuffix = ".debug"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             optimization {

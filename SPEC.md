@@ -35,7 +35,8 @@ What the owner asked for:
 | AI translation with OpenAI, Gemini or Claude: language, tone, instructions, choice of model | Done. The owner has used it with a real key; the whole-file version has only been tested with stand-ins |
 | Bundled Burmese font | Done |
 | Export: original, 1080p, 720p (never enlarged), progress, cancel, continues in the background | Done |
-| Naming the video before export | Done |
+| Naming the video before export; the suggestion is the video's own name with "(subtitled)" | Done |
+| About: version, developer and link to the source | Done |
 | Quick export: subtitles as a separate track, without re-encoding | Done |
 | Saved to the gallery in `Movies/Sartenhto`, with Watch and Share | Done |
 
@@ -119,14 +120,16 @@ with the app, and is in `assets/licenses/`.
 3. **Sizes are fractions of the frame's shorter side**, so that they look the same at every quality.
 4. **`SubtitleOverlay` hands Media3 colors that are not premultiplied.** Media3's `CanvasOverlay` applies opacity twice,
    which darkens anything see-through. Don't switch back to it.
-5. **The preview must release its decoder before an export starts** (`releaseDecoder`). Otherwise 4K exports fail with
-   `NO_MEMORY` on the phone.
+5. **The preview must release its decoder before an export starts** (`releaseDecoder`) **and while the app is hidden**
+   (`setVisible`). Otherwise 4K exports fail with `NO_MEMORY` on the phone. One video paused in a hidden app is enough
+   to cause it, whatever speed or priority the encoder asks for.
 6. **Use `[0-9]` in regular expressions, not `\d`.** On Android `\d` also matches Burmese digits.
 7. **Clock text beside the seek bar has a fixed width** (`ClockText`), or the seek bar moves during playback.
 8. **API keys never go in an address, a log, a saved screen state or the project.** Provider error text can quote the
    user's subtitles, so show it but don't log it.
 9. **Export goes through a temporary file** and appears in the gallery only when complete. Quick export writes directly to
    the gallery entry, which stays hidden until it is complete.
+10. **Open videos with the file picker, not the photo picker.** The photo picker gives a number in place of the file's name.
 
 ## Build and test
 
@@ -137,22 +140,23 @@ with the app, and is in `assets/licenses/`.
 The phone tests need a phone, connected by USB, unlocked and with its screen on. Run them like this:
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install --user 0 -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 ```bash
-adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb install --user 0 -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 ```
 
 ```bash
-adb shell am instrument -w com.agmmtoo.sartenhto.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w com.agmmtoo.sartenhto.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-- **Don't use `connectedAndroidTest` on a phone someone uses.** It uninstalls the app afterwards, which deletes their
-  unfinished work. The commands above keep it.
+- **Development builds are a separate app**, `com.agmmtoo.sartenhto.debug`, so the released app and its data stay
+  untouched. `--user 0` matters: without it the app is installed for every user of the phone, and a copy signed with
+  another key under any user blocks installing a release.
 - "No compose hierarchies found" means that the app wasn't on screen, usually because the phone's screen went off.
-- The tests allow notifications for the app, and leave files in `/sdcard/Android/data/com.agmmtoo.sartenhto/files/`.
-  Afterwards, delete those, uninstall `com.agmmtoo.sartenhto.test` and put the notification permission back.
+- The tests allow notifications for the app, and leave files in `/sdcard/Android/data/com.agmmtoo.sartenhto.debug/files/`.
+  Afterwards, delete those, uninstall `com.agmmtoo.sartenhto.debug.test` and put the notification permission back.
 - Screen tests fail with "No compose hierarchies found" when the phone is locked. It locks after a minute without use, so
   unlock it right before a run.
 - The emulator's hardware video decoder failed during export. `VideoExporterTest` uses a software one there.
@@ -180,7 +184,7 @@ Phone tests:
 - Release builds are shrunk as a whole. The template's `packageScope`, which shrinks only some packages, built an app that
   crashed at launch. **Always start a release build on a phone before tagging**: neither the unit tests nor the phone tests
   (which use the debug build) notice such a problem.
-- The app icon is the first letter of စာတန်းထိုး, from the bundled font, above a subtitle line.
+- The app icon is the first letter of စာတန်းထိုး, from the bundled font, in front of a subtitle line whose two ends show.
 - The actions are pinned to exact commits. Dependabot suggests updates once a month.
 
 ## Known limits
@@ -196,7 +200,7 @@ Phone tests:
 - Long films (test videos are 4 to 8 seconds) and running out of storage. An export needs about twice the finished
   video's size for a moment.
 - HDR videos. They are converted to standard color.
-- Android's own file pickers, landscape layout, and how the export notification looks.
+- Landscape layout, and how the export notification looks.
 - Any phone other than a Nothing A069 with Android 17.
 
 ## Conventions

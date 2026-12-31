@@ -76,6 +76,7 @@ data class EditorState(
     /** What the subtitle file holds, or null if it is known to be out of date. */
     val savedCues: List<EditorCue>? = emptyList(),
     val videoUri: Uri? = null,
+    val videoName: String? = null,
     val subtitlesUri: Uri? = null,
     val subtitlesName: String? = null,
     /** The line open for editing. */
@@ -138,6 +139,8 @@ class EditorViewModel(
 
     private var nextId = 1L
 
+    private var visible = false
+
     val player: ExoPlayer = ExoPlayer.Builder(app).setHandleAudioBecomingNoisy(true).build().apply {
         addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
@@ -198,10 +201,24 @@ class EditorViewModel(
     }
 
     private fun loadVideo(uri: Uri) {
-        state = state.copy(videoUri = uri)
+        state = state.copy(videoUri = uri, videoName = null)
+        viewModelScope.launch {
+            val name = displayName(uri)
+            if (state.videoUri == uri) state = state.copy(videoName = name)
+        }
         videoSize = VideoSize.UNKNOWN
         player.setMediaItem(MediaItem.fromUri(uri))
-        if (!exporting) player.prepare()
+        preparePlayer()
+    }
+
+    private fun preparePlayer() {
+        if (visible && !exporting && player.mediaItemCount > 0) player.prepare()
+    }
+
+    /** Keeps the video open only while it can be seen, since phones can't have many open at once. */
+    fun setVisible(visible: Boolean) {
+        this.visible = visible
+        if (visible) preparePlayer() else player.stop()
     }
 
     /** Replaces the current subtitles; the caller confirms if there are unsaved changes. */
@@ -484,7 +501,14 @@ class EditorViewModel(
     // Export
 
     /** Suggested for the exported video. */
-    val exportName get() = state.subtitlesName?.substringBeforeLast('.') ?: app.getString(R.string.export_default_name)
+    val exportName: String
+        get() {
+            // Some apps hand out a number in place of the name.
+            val video = state.videoName?.substringBeforeLast('.')?.takeUnless { name -> name.all { it.isDigit() } }
+            return video?.let { app.getString(R.string.export_name_from_video, it) }
+                ?: state.subtitlesName?.substringBeforeLast('.')
+                ?: app.getString(R.string.export_default_name)
+        }
 
     fun export(quality: ExportQuality, typedName: String = exportName) {
         val video = state.videoUri ?: return
@@ -514,8 +538,9 @@ class EditorViewModel(
 
     private suspend fun followExport(): Nothing = Exports.status.collect { status ->
         val running = status is ExportStatus.Running
-        if (exporting && !running) player.prepare()
+        val finished = exporting && !running
         exporting = running
+        if (finished) preparePlayer()
     }
 
     // Selection

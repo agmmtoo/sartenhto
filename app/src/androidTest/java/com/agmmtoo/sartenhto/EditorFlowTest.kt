@@ -441,6 +441,40 @@ class EditorFlowTest {
     }
 
     @Test
+    fun suggestsAnExportNameFromTheVideo() {
+        // Before a video is open, only the subtitles can name it.
+        compose.waitUntil(5_000) { !vm.state.loading }
+        compose.runOnUiThread { vm.openSubtitles(Uri.fromFile(subtitles)) }
+        compose.waitUntil(5_000) { vm.state.cues.size == 3 }
+        assertEquals("flow", vm.exportName)
+        openFiles()
+        compose.waitUntil(5_000) { vm.state.videoName != null }
+        assertEquals("flow (subtitled)", vm.exportName)
+        // A number says nothing about the video.
+        val number = File(context.cacheDir, "1000012345.mp4")
+        try {
+            video.copyTo(number, overwrite = true)
+            compose.runOnUiThread { vm.openVideo(Uri.fromFile(number)) }
+            compose.waitUntil(5_000) { vm.state.videoName == number.name }
+            assertEquals("flow", vm.exportName)
+        } finally {
+            number.delete()
+        }
+    }
+
+    @Test
+    fun showsWhoMadeIt() {
+        openFiles()
+        press("More")
+        compose.onNodeWithText("About").performClick()
+        compose.onNodeWithText("Made by agmmtoo", substring = true).assertExists()
+        compose.onNodeWithText("View on GitHub").assertIsEnabled()
+        screenshot("15_about")
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("View on GitHub").assertDoesNotExist()
+    }
+
+    @Test
     fun quickExportFromTheScreen() {
         openFiles()
         allowNotifications()
@@ -453,12 +487,29 @@ class EditorFlowTest {
         try {
             context.contentResolver.query(saved, arrayOf(MediaStore.Video.Media.DISPLAY_NAME), null, null)!!.use {
                 it.moveToFirst()
-                assertEquals("flow.mp4", it.getString(0))
+                assertEquals("flow (subtitled).mp4", it.getString(0))
             }
             compose.onNodeWithText("turn them on there", substring = true).assertExists()
         } finally {
             context.contentResolver.delete(saved, null, null)
         }
+    }
+
+    @Test
+    fun closesTheVideoWhileHidden() {
+        openFiles()
+        fun playerState(): Int {
+            var state = 0
+            instrumentation.runOnMainSync { state = vm.player.playbackState }
+            return state
+        }
+        compose.runOnUiThread { vm.seekTo(3_000) }
+        waitFor { playerState() == Player.STATE_READY && vm.positionMs == 3_000L }
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        waitFor { playerState() == Player.STATE_IDLE }
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitFor { playerState() == Player.STATE_READY }
+        assertEquals(3_000L, vm.positionMs)
     }
 
     @Test

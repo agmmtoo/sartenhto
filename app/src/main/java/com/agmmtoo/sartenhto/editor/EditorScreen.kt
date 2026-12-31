@@ -2,11 +2,10 @@ package com.agmmtoo.sartenhto.editor
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
-import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -73,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.agmmtoo.sartenhto.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
@@ -87,15 +87,17 @@ fun EditorScreen(viewModel: EditorViewModel) {
     var showRaw by rememberSaveable { mutableStateOf(false) }
     var showTranslate by rememberSaveable { mutableStateOf(false) }
     var showExport by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     // What to do once the user agrees to lose unsaved changes.
     var afterDiscard by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-    val pickVideo = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let(viewModel::openVideo) }
+    val pickVideo = rememberLauncherForActivityResult(OpenDocument()) { it?.let(viewModel::openVideo) }
     val pickSubtitles = rememberLauncherForActivityResult(OpenDocument()) { it?.let(viewModel::openSubtitles) }
     val pickSaveLocation = rememberLauncherForActivityResult(CreateDocument("application/x-subrip")) {
         it?.let(viewModel::saveSubtitles)
     }
-    val openVideo = { pickVideo.launch(PickVisualMediaRequest(PickVisualMedia.VideoOnly)) }
+    // Not the photo picker, which hides the file's name and only knows videos in the gallery.
+    val openVideo = { pickVideo.launch(arrayOf("video/*")) }
     // Few apps know the SRT type, so files have to be shown whatever type they claim to be.
     val openSubtitles = { pickSubtitles.launch(arrayOf("*/*")) }
     val saveAs = { pickSaveLocation.launch(state.subtitlesName ?: DEFAULT_FILE_NAME) }
@@ -106,6 +108,14 @@ fun EditorScreen(viewModel: EditorViewModel) {
     }
     LaunchedEffect(viewModel.isPlaying) {
         while (viewModel.isPlaying) withFrameNanos { viewModel.refreshPosition() }
+    }
+    val activity = LocalActivity.current
+    LifecycleStartEffect(viewModel) {
+        viewModel.setVisible(true)
+        onStopOrDispose {
+            // Turning the phone also stops the screen, but it is back right away.
+            if (activity?.isChangingConfigurations != true) viewModel.setVisible(false)
+        }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         viewModel.player.pause()
@@ -148,6 +158,7 @@ fun EditorScreen(viewModel: EditorViewModel) {
                         R.string.search to { query = query ?: "" },
                         R.string.edit_as_text to { showRaw = true },
                         R.string.translate to { showTranslate = true },
+                        R.string.about to { showAbout = true },
                     )
                 },
             )
@@ -197,6 +208,7 @@ fun EditorScreen(viewModel: EditorViewModel) {
     if (showRaw) RawEditor(viewModel, onClose = { showRaw = false })
     if (showTranslate) TranslateSheet(viewModel, onDismiss = { showTranslate = false })
     if (showExport) ExportSheet(viewModel, onDismiss = { showExport = false })
+    if (showAbout) AboutDialog(onDismiss = { showAbout = false })
     afterDiscard?.let { action ->
         AlertDialog(
             onDismissRequest = { afterDiscard = null },
