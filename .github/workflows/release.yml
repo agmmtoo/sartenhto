@@ -28,6 +28,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+      - name: Check the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret $name is missing. See 'Releases' in SPEC.md."
+              exit 1
+            fi
+          done
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/check.jks" ||
+            ! keytool -list -keystore "$RUNNER_TEMP/check.jks" -storepass:env KEYSTORE_PASSWORD -alias sartenhto > /dev/null; then
+            echo "::error::KEYSTORE_PASSWORD doesn't open the key, or the key isn't called sartenhto."
+            rm -f "$RUNNER_TEMP/check.jks"
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/check.jks"
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # A signed build must not use files that another run left behind.
@@ -40,10 +58,6 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: sartenhto
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::The signing key is missing. See 'Releases' in SPEC.md."
-            exit 1
-          fi
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           trap 'rm -f "$KEYSTORE_FILE"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
