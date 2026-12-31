@@ -42,7 +42,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // For the whole app. Limiting it to some packages built an app that crashed at launch.
             }
         }
     }

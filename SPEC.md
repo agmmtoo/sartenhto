@@ -177,7 +177,9 @@ Phone tests:
   repository's `release` environment. The owner keeps the original. If it is lost, nobody can update an installed app any
   more: they would have to uninstall it, and lose their unfinished work.
 - A locally built debug app has a different signature. It has to be uninstalled before a release can be installed.
-- Only `androidx`, `kotlin` and `kotlinx` are shrunk in release builds, not the app's own code.
+- Release builds are shrunk as a whole. The template's `packageScope`, which shrinks only some packages, built an app that
+  crashed at launch. **Always start a release build on a phone before tagging**: neither the unit tests nor the phone tests
+  (which use the debug build) notice such a problem.
 - The app icon is the first letter of စာတန်းထိုး, from the bundled font, above a subtitle line.
 - The actions are pinned to exact commits. Dependabot suggests updates once a month.
 
